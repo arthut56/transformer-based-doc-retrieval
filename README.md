@@ -25,11 +25,11 @@ python main.py retriever=dpr do_train=true model.pooling_type=cls train.epochs=1
 python error_analysis.py --a <run>/per_query.json --b <run>/per_query.json
 ```
 
-Settings live in `config/` (Hydra). Each run prints P@k, R@k and MRR for k = 1, 5, 10, 100 and writs its rankings to `per_query.json`. Trained runs save both encoders and the passage index (`doc_index.pt`) to `train.save_dir`, and later runs reuse the index.
+Settings live in `config/` (Hydra). Each run prints P@k, R@k and MRR for k = 1, 5, 10, 100 and writes its rankings to `per_query.json`. Trained runs save both encoders and the passage index (`doc_index.pt`) to `train.save_dir`, and later runs reuse the index.
 
 ## All experiments on the DTU HPC
 
-`run_experiments.sh` runs every experiment in the report in one go: the baselines, each variant of our encoder (three repetitions), BERT, SQuAD and the attention maps. Every run gets its own folder in `results/`, and finished runs are skipped, so the script can simply be restarted.
+`run_experiments.sh` runs all experiments in one go: the baselines, each variant of our encoder (three repetitions), BERT, SQuAD and the attention maps. Every run gets its own folder in `results/`, and finished runs are skipped, so the script can simply be restarted.
 
 ```bash
 bash run_experiments.sh prepare
@@ -38,13 +38,12 @@ a100sh
 bash run_experiments.sh
 ```
 
-Copy the results back to your machine. This skips the encoder weights except for the two checkpoints the notebook uses:
+Copy the results back to your machine (`--exclude '*.pt'` skips the encoder weights):
 
 ```bash
-rsync -av --include='tweaks/warmup_170/rep1/*.pt' --include='bert/cls/rep1/*.pt' --exclude='*.pt' \
-    <user>@login2.hpc.dtu.dk:<path>/transformer-based-doc-retrieval/results/ results/
+rsync -av --exclude '*.pt' <user>@login2.hpc.dtu.dk:<path>/transformer-based-doc-retrieval/results/ results/
 ```
 
 ## Notebook
 
-`project_notebook.ipynb` shows how to use each part of the code. Sections 1–4 run without any experiment results. Sections 5–8 read `results/`. Figures and LaTeX tables are written to `results/figures/` and `results/tables/`.
+`project_notebook.ipynb` shows how to use each part of the code, from loading the data to training a small DPR model and plotting attention maps.
