@@ -12,7 +12,7 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-The datasets are downloaded to `retrieval_data/` on first use. The code runs on CUDA, Intel XPU or CPU, whichever is available.
+The datasets are downloaded to `retrieval_data/` on first use. The code runs on CUDA, Intel XPU or CPU, whichever is available. (prioritizes CUDA)
 
 ## Usage
 
@@ -29,7 +29,7 @@ Settings live in `config/` (Hydra). Each run prints P@k, R@k and MRR for k = 1, 
 
 ## All experiments on the DTU HPC
 
-`run_experiments.sh` runs all experiments in one go: the baselines, each variant of our encoder (three repetitions), BERT, SQuAD and the attention maps. Every run gets its own folder in `results/`, and finished runs are skipped, so the script can simply be restarted.
+`run_experiments.sh` runs all chosen experiments in one go: the baselines, each variant of our encoder (three repetitions), BERT, SQuAD and the attention maps. Every run gets its own folder in `results/`, and finished runs are skipped, so the script can simply be restarted. It is tedious to run each config manually on the HPC as they can take a while. 
 
 ```bash
 bash run_experiments.sh prepare
@@ -44,6 +44,12 @@ Copy the results back to your machine (`--exclude '*.pt'` skips the encoder weig
 rsync -av --exclude '*.pt' <user>@login2.hpc.dtu.dk:<path>/transformer-based-doc-retrieval/results/ results/
 ```
 
-## Notebook
+## Notebooks
 
-`project_notebook.ipynb` shows how to use each part of the code, from loading the data to training a small DPR model and plotting attention maps.
+`project_notebook.ipynb` shows how to use each part of the code, for example with loading the data and training a small DPR model, then plotting its attention maps.
+
+`figure_generator.ipynb` is a helper that generates figures from the `results/` data. Its attention maps also need the encoder weights of two runs:
+
+```bash
+rsync -av --include='tweaks/warmup_170/rep1/*.pt' --include='bert/cls/rep1/*.pt' --exclude='*.pt' <user>@login2.hpc.dtu.dk:<path>/transformer-based-doc-retrieval/results/ results/
+```
